@@ -88,7 +88,7 @@ const show = async () => {
       return { 
         property: getPropertyName(r.propertyCtor!), 
         mode: (r as RelationType).kind, data: JSON.stringify((r as RelationType).schema[(r as RelationType).kind]),
-        source: source?.access || ''
+        source: source && source != node ? (source?.access || '$parent') : ''
       };
     });
 
@@ -97,7 +97,7 @@ const show = async () => {
 }
 
 const getSource = (prop: IProperty) => {
-  return prop.source && prop.source != node ? prop.source.access : ''
+  return prop.source && prop.source != node ? (prop.source.access || '$parent') : ''
 }
 
 const toNode = (to: DataNode) => {

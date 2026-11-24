@@ -35,8 +35,8 @@ import formView from './view/formView.vue'
 import { SchemaNodeFormType } from './enum/formType'
 import { getSchemaTypeView, useSingleView } from './schemaView'
 import { _L } from './utility/locale'
-import { DataNode, getNodeType, InVisible, IValueAccess, PropertyCtor, NODE_KIND_ARRAY, NODE_KIND_STRUCT, SCHEMA_KIND_NODE_STRUCT_FIELD, ValueType, Visible } from 'schema-node-core'
-import { AppNode, Loaded } from 'schema-node-app'
+import { DataNode, getNodeType, InVisible, NODE_KIND_ARRAY, NODE_KIND_STRUCT, SCHEMA_KIND_NODE_STRUCT_FIELD, ValueType, Visible } from 'schema-node-core'
+import { getRootNodeLoader } from './rootLoader'
 import DebugView from './view/debugView.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -138,20 +138,22 @@ onMounted(async () => {
   if (!node) return
 
   // check if the node is the root node
-  if (node.parent instanceof AppNode) {
+  const rootLoader = getRootNodeLoader()
+  const isRootNode = rootLoader ? rootLoader.match(node) : false
+  if (rootLoader && isRootNode) {
     const root = typeof (props.rootDiv) === "string" ? document.querySelector(props.rootDiv) : props.rootDiv
     buildObserver = async ([entry]: any) => {
       if (abortController.signal.aborted) return
       observer?.disconnect()
       observer = null;
 
-      if (node?.getPropertyValue<boolean>(Loaded) ?? false) {
+      if (rootLoader.isLoaded(node!)) {
         loaded.value = true
         return
       }
 
       if (entry && entry.isIntersecting && node?.visible) {
-        await (node!.parent as AppNode).reload([node!], true)
+        await rootLoader.load(node!)
         loaded.value = true
       }
       else {
@@ -170,7 +172,7 @@ onMounted(async () => {
     }
 
     // check if the field is loaded
-    loaded.value = node?.getPropertyValue<boolean>(Loaded) ?? false;
+    loaded.value = rootLoader.isLoaded(node);
     if (!loaded.value) buildObserver([])
   }
   else {
@@ -194,7 +196,7 @@ onMounted(async () => {
     updatevalue = true
     emit('update:modelValue', node.value)
     setTimeout(() => updatevalue = false, 20)
-    if (!loaded.value && node.getPropertyValue<boolean>(Loaded)) {
+    if (!loaded.value && rootLoader && isRootNode && rootLoader.isLoaded(node)) {
       loaded.value = true
     }
   }))
@@ -206,14 +208,14 @@ onMounted(async () => {
   subscribes.push(node.subscribeProperty(InVisible, () => invisible.value = !node.visible, true))
 
   // loaded change
-  if (node.parent instanceof AppNode) {
-    subscribes.push(node.subscribeProperty(Loaded, (owner: IValueAccess, propCtor: PropertyCtor, newValue: any, oldValue: any) => {
+  if (rootLoader && isRootNode) {
+    subscribes.push(rootLoader.subscribe(node, (isLoaded: boolean) => {
       // Re-trigger lazy load if the field was unloaded externally (e.g. activeWorkflow reload)
-      if (loaded.value && node.parent instanceof AppNode && !newValue) {
+      if (loaded.value && !isLoaded) {
         loaded.value = false
         buildObserver?.([])
       }
-    }, true))
+    }))
   }
 
   schemaNode.value = node || null

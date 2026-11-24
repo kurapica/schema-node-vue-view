@@ -1,4 +1,5 @@
-export { regBaseSchemaKindView, regSchemaTypeView } from './schemaView'
+export { regBaseSchemaKindView, regSchemaTypeView, useSingleView } from './schemaView'
+export { regRootNodeLoader, getRootNodeLoader, type IRootNodeLoader } from './rootLoader'
 export * from './utility/locale'
 export * from './utility/logger'
 export * from './utility/toolset'
@@ -18,12 +19,10 @@ import rangeDateView from './view/rangeDateView.vue'
 import structFieldView from './view/structFieldView.vue'
 import structView from './view/structView.vue'
 import tableView from './view/tableView.vue'
-import pageTableView from './view/pageTableView.vue'
 import { type App } from 'vue'
 import { getSubNodeFormType, regBaseSchemaKindView, regSchemaTypeView, useSingleView } from './schemaView'
 
 import { SchemaNodeFormType } from './enum/formType'
-import { PageNode } from 'schema-node-app'
 
 export { SchemaNodeFormType, getSubNodeFormType }
 
@@ -38,7 +37,6 @@ regBaseSchemaKindView(NODE_KIND_ENUM, inputView, (node: DataNode, skin?: string)
 regBaseSchemaKindView(NODE_KIND_STRUCT, structView);
 regBaseSchemaKindView(NODE_KIND_ARRAY, arrayView, (node: DataNode, skin?: string) => {
   if (node instanceof EnumArrayNode) return inputView;
-  if (node instanceof PageNode) return pageTableView;
   if ((node.type as ArrayType).element instanceof StructType && !useSingleView((node.type as ArrayType).element!, skin)) return tableView;
   return undefined;
 })
@@ -73,5 +71,4 @@ export {
   structFieldView,
   structView,
   tableView,
-  pageTableView,
 }
