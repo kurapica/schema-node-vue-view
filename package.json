@@ -1,6 +1,6 @@
 {
   "name": "schema-node-vue-view",
-  "version": "2.0.5",
+  "version": "2.0.6",
   "description": "Reusable Vue 3 components for visualizing schema-node data using Element Plus.",
   "main": "dist/index.js",
   "module": "dist/index.es.js",
@@ -53,6 +53,6 @@
   },
   "dependencies": {
     "less": "^4.5.1",
-    "schema-node-core": "^2.0.15"
+    "schema-node-core": "^2.0.16"
   }
 }

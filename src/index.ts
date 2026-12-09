@@ -4,7 +4,7 @@ export * from './utility/locale'
 export * from './utility/logger'
 export * from './utility/toolset'
 
-import { ArrayType, DataNode, EnumArrayNode, EnumType, EnumValueType, NS_SYSTEM_LOCALE_STRING, NS_SYSTEM_RANGE_DATE, NS_SYSTEM_RANGE_FULL_DATE, NS_SYSTEM_RANGE_MONTH, NS_SYSTEM_RANGE_YEAR, NS_SYSTEM_YEAR, NODE_KIND_ARRAY, NODE_KIND_BOOL, NODE_KIND_DATE, NODE_KIND_DECIMAL, NODE_KIND_ENUM, NODE_KIND_INT, NODE_KIND_OBJECT, NODE_KIND_STRING, NODE_KIND_STRUCT, StructType } from 'schema-node-core'
+import { ArrayType, DataNode, EnumArrayNode, EnumType, EnumValueType, NS_SYSTEM_LOCALE_STRING, NS_SYSTEM_RANGE_DATE, NS_SYSTEM_RANGE_FULL_DATE, NS_SYSTEM_RANGE_MONTH, NS_SYSTEM_RANGE_YEAR, NS_SYSTEM_YEAR, NODE_KIND_ARRAY, NODE_KIND_BOOL, NODE_KIND_DATE, NODE_KIND_DECIMAL, NODE_KIND_ENUM, NODE_KIND_INT, NODE_KIND_OBJECT, NODE_KIND_STRING, NODE_KIND_STRUCT, NS_SYSTEM_PROMPT, StructType } from 'schema-node-core'
 
 import schemaView from './schemaView.vue'
 import arrayView from './view/arrayView.vue'
@@ -19,6 +19,7 @@ import rangeDateView from './view/rangeDateView.vue'
 import structFieldView from './view/structFieldView.vue'
 import structView from './view/structView.vue'
 import tableView from './view/tableView.vue'
+import promptView from './view/promptView.vue'
 import { type App } from 'vue'
 import { getSubNodeFormType, regBaseSchemaKindView, regSchemaTypeView, useSingleView } from './schemaView'
 
@@ -51,6 +52,7 @@ regSchemaTypeView(NS_SYSTEM_RANGE_MONTH, rangeDateView);
 regSchemaTypeView(NS_SYSTEM_RANGE_DATE, rangeDateView);
 regSchemaTypeView(NS_SYSTEM_RANGE_FULL_DATE, rangeDateView);
 regSchemaTypeView(NS_SYSTEM_LOCALE_STRING, localeStringView, undefined, true);
+regSchemaTypeView(NS_SYSTEM_PROMPT, promptView);
 
 schemaView.install = (app: App): void => { 
   app.component("SchemaView", schemaView);
