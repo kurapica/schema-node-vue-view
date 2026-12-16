@@ -13,6 +13,7 @@
       <template #append>
         <a v-if="state.isCombine" href="javascript:void(0)" @click="state.showCombineKey = false">{{ _L('CONFIRM') }}</a>
         <a v-else href="javascript:void(0)" @click="openTrans">{{ _L('frontend.locale.trans') }}</a>
+        <slot name="ai-assist" :node="node" :assist-target="'key'" />
       </template>
     </schema-view>
 
@@ -35,6 +36,7 @@
                 <template #default="scope">
                   <el-input v-if="!state.readonly" v-model="scope.row.tran"></el-input>
                   <span v-else>{{ scope.row.tran }}</span>
+                  <slot v-if="!state.readonly" name="ai-assist" :node="node" :assist-target="'tran'" :row="scope.row" :index="scope.$index" />
                 </template>
               </el-table-column>
               <el-table-column :label="_L('MOVETOP')" min-width="120">

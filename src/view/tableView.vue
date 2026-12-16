@@ -19,7 +19,11 @@
                   :key="scope.row.node.getAccessValue(col.prop).at(scope.row.index)!.id"
                   :node="scope.row.node.getAccessValue(col.prop).at(scope.row.index)"
                   :field="scol.prop" :in-form="inForm" :text="text" :skin="skin" :debug="debug"
-                  :readonly="readonly || state.viewEdit" no-label v-bind="$attrs"></struct-field-view>
+                  :readonly="readonly || state.viewEdit" no-label v-bind="$attrs">
+                  <template v-for="[name, slot] in slotEntries" :key="name" #[name]="slotProps">
+                    <component :is="slot" v-bind="slotProps" />
+                  </template>
+                </struct-field-view>
                 <template v-else>
                   <span></span>
                 </template>
@@ -32,7 +36,11 @@
                   :node="scope.row.node.getAccessValue(col.prop)" :field="scol.prop" :in-form="inForm"
                   :text="text" :skin="skin" :debug="debug"
                   :readonly="readonly || state.viewEdit" no-label
-                  v-bind="$attrs"></struct-field-view>
+                  v-bind="$attrs">
+                  <template v-for="[name, slot] in slotEntries" :key="name" #[name]="slotProps">
+                    <component :is="slot" v-bind="slotProps" />
+                  </template>
+                </struct-field-view>
                 <el-tooltip
                   :content="localStringTipMap[getFieldTipKey(scope.row.node.getAccessValue(col.prop), scol.prop)] || ''"
                   :disabled="!localStringOverflowMap[getFieldTipKey(scope.row.node.getAccessValue(col.prop), scol.prop)]"
@@ -46,7 +54,11 @@
                 :node="scope.row.node.getAccessValue(col.prop)" :field="scol.prop" :in-form="inForm"
                 :text="text" :skin="skin" :debug="debug"
                 :readonly="readonly || state.viewEdit" no-label
-                v-bind="$attrs"></struct-field-view>
+                v-bind="$attrs">
+                <template v-for="[name, slot] in slotEntries" :key="name" #[name]="slotProps">
+                  <component :is="slot" v-bind="slotProps" />
+                </template>
+              </struct-field-view>
               <template v-else>
                 <span></span>
               </template>
@@ -81,7 +93,11 @@
                 v-overflow-title="getFieldTipKey((scope.row.node as StructNode), col.prop)">
                 <struct-field-view :key="scope.row.node.getAccessValue(col.prop)!.id"
                   :node="scope.row.node" :field="col.prop" :in-form="inForm" :text="text" :skin="skin" :debug="debug"
-                  :readonly="readonly || state.viewEdit" no-label v-bind="$attrs"></struct-field-view>
+                  :readonly="readonly || state.viewEdit" no-label v-bind="$attrs">
+                  <template v-for="[name, slot] in slotEntries" :key="name" #[name]="slotProps">
+                    <component :is="slot" v-bind="slotProps" />
+                  </template>
+                </struct-field-view>
                 <el-tooltip
                   :content="localStringTipMap[getFieldTipKey((scope.row.node as StructNode), col.prop)] || ''"
                   :disabled="!localStringOverflowMap[getFieldTipKey((scope.row.node as StructNode), col.prop)]"
@@ -91,7 +107,11 @@
               </div>
               <struct-field-view v-else :key="scope.row.node.getAccessValue(col.prop)!.id"
                 :node="scope.row.node" :field="col.prop" :in-form="inForm" :text="text" :skin="skin" :debug="debug"
-                :readonly="readonly || state.viewEdit" no-label v-bind="$attrs"></struct-field-view>
+                :readonly="readonly || state.viewEdit" no-label v-bind="$attrs">
+                <template v-for="[name, slot] in slotEntries" :key="name" #[name]="slotProps">
+                  <component :is="slot" v-bind="slotProps" />
+                </template>
+              </struct-field-view>
             </template>
           </template>
         </el-table-column>
@@ -122,7 +142,11 @@
       <el-container style="height: 100%;">
         <el-main>
           <el-form v-if="editingNode" label-width="300px" :model="editingNode!.rawValue!" label-position="left" style="width: 100%; height: 90%;">
-            <schema-view :key="editingNode.id" :node="editingNode as StructNode" :debug="debug" :in-form="SchemaNodeFormType.Expand2" text="left"/>
+            <schema-view :key="editingNode.id" :node="editingNode as StructNode" :debug="debug" :in-form="SchemaNodeFormType.Expand2" text="left">
+              <template v-for="[name, slot] in slotEntries" :key="name" #[name]="slotProps">
+                <component :is="slot" v-bind="slotProps" />
+              </template>
+            </schema-view>
           </el-form>
         </el-main>
         <el-footer>
@@ -144,7 +168,7 @@ import {
   RelationType
 } from "schema-node-core";
 import { SchemaNodeFormType } from "../enum/formType";
-import { onMounted, onUnmounted, reactive, toRaw, shallowRef, nextTick, ref } from "vue";
+import { onMounted, onUnmounted, reactive, toRaw, shallowRef, nextTick, ref, useSlots } from "vue";
 import structFieldView from "./structFieldView.vue";
 import { _L } from "../utility/locale";
 import { useSingleView } from "../schemaView";
@@ -183,6 +207,9 @@ const props = defineProps<{
 }>();
 
 const node = toRaw(props.node) as ArrayNode;
+
+const slotEntries = (Object.entries(useSlots()) as [string, (...args: any[]) => any][])
+  .filter(([name]) => name !== 'operator')
 
 // rows
 const rows = shallowRef<ITableRow[]>([]);

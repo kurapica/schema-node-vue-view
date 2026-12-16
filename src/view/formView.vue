@@ -16,10 +16,17 @@
     </template>
     <slot name="pre" :node="node"></slot>
     <slot :node="node">
-      <schema-view v-if="useSingleView(node.type, skin)" :node="node" :skin="skin" :debug="debug" v-bind="$attrs" :readonly="readonly"/>
+      <schema-view v-if="useSingleView(node.type, skin)" :node="node" :skin="skin" :debug="debug" v-bind="$attrs" :readonly="readonly">
+        <template v-for="[name, slot] in slotEntries" :key="name" #[name]="slotProps">
+          <component :is="slot" v-bind="slotProps" />
+        </template>
+      </schema-view>
       <schema-view v-else :node="node" :instantValid="instantValid" :debug="debug" :skin="skin" v-bind="$attrs" :readonly="readonly"
-        :in-form="inForm === SchemaNodeFormType.ExpandAll ? SchemaNodeFormType.ExpandAll : SchemaNodeFormType.Expand"
-      />
+        :in-form="inForm === SchemaNodeFormType.ExpandAll ? SchemaNodeFormType.ExpandAll : SchemaNodeFormType.Expand">
+        <template v-for="[name, slot] in slotEntries" :key="name" #[name]="slotProps">
+          <component :is="slot" v-bind="slotProps" />
+        </template>
+      </schema-view>
     </slot>
     <slot name="tail" :node="node"><span></span></slot>
   </el-form-item>
@@ -27,7 +34,7 @@
 
 <script lang="ts" setup>
 import schemaView from '../schemaView.vue'
-import { ref, onUnmounted, onMounted, toRaw } from 'vue'
+import { ref, onUnmounted, onMounted, toRaw, useSlots } from 'vue'
 import { useSingleView } from '../schemaView'
 import { SchemaNodeFormType } from '../enum/formType'
 import { _L } from '../utility/locale'
@@ -58,6 +65,9 @@ const props = defineProps<{
   debug?: boolean
 }>()
 const node = toRaw(props.node)
+
+const slotEntries = (Object.entries(useSlots()) as [string, (...args: any[]) => any][])
+  .filter(([name]) => !['default', 'pre', 'tail'].includes(name))
 
 // ── UI State ──────────────────────────────────────────────────────
 /** Show error of form view */
