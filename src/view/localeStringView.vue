@@ -1,28 +1,35 @@
 <template>
   <section style="width: 100%; min-width: 120px;">
-    <span v-if="state.readonly && text"
-      :style="{ 'width': '100%', 'display': 'inline-block', 'text-align': text === true ? 'left' : text }">
-      {{ _L(state.display) }}
-    </span>
-    <span v-else-if="state.isCombine && !state.showCombineKey"
-      :style="{ 'width': '100%', 'display': 'inline-block', 'text-align': (text === undefined || text === true) ? 'left' : text }">
-      {{ _L(state.combineData) }}
-    </span>
-    <schema-view v-else style="width: 100%;" :key="keyNode.id" :node="keyNode" :text="text"
-      :disabled="state.disable || state.readonly" v-bind="$attrs">
-      <template #append>
-        <a v-if="state.isCombine" href="javascript:void(0)" @click="state.showCombineKey = false">{{ _L('CONFIRM') }}</a>
-        <a v-else href="javascript:void(0)" @click="openTrans">{{ _L('frontend.locale.trans') }}</a>
-        <slot name="ai-assist" :node="node" :assist-target="'key'" />
-      </template>
-    </schema-view>
+    <div style="display: flex; align-items: flex-start; width: 100%;">
+      <div style="flex: 1 1 auto; min-width: 0; position: relative;">
+        <span v-if="state.readonly && text"
+          :style="{ 'width': '100%', 'display': 'inline-block', 'text-align': text === true ? 'left' : text }">
+          {{ _L(state.display) }}
+        </span>
+        <span v-else-if="state.isCombine && !state.showCombineKey"
+          :style="{ 'width': '100%', 'display': 'inline-block', 'text-align': (text === undefined || text === true) ? 'left' : text }">
+          {{ _L(state.combineData) }}
+        </span>
+        <schema-view v-else style="width: 100%;" :key="keyNode.id" :node="keyNode" :text="text"
+          :disabled="state.disable || state.readonly" v-bind="$attrs">
+          <template #append>
+            <a v-if="state.isCombine" href="javascript:void(0)" @click="state.showCombineKey = false">{{ _L('CONFIRM') }}</a>
+            <a v-else href="javascript:void(0)" @click="openTrans">{{ _L('frontend.locale.trans') }}</a>
+          </template>
+        </schema-view>
 
-    <template v-if="state.readonly && text">
-      <a href="javascript:void(0)" style="position: absolute; right: 1rem" @click="openTrans">{{ _L('frontend.locale.trans') }}</a>
-    </template>
-    <template v-else-if="state.isCombine && !state.showCombineKey">
-      <a href="javascript:void(0)" style="position: absolute; right: 1rem" @click="state.showCombineKey = true">{{ _L('EDIT') }}</a>
-    </template>
+        <template v-if="state.readonly && text">
+          <a href="javascript:void(0)" style="position: absolute; right: 1rem" @click="openTrans">{{ _L('frontend.locale.trans') }}</a>
+        </template>
+        <template v-else-if="state.isCombine && !state.showCombineKey">
+          <a href="javascript:void(0)" style="position: absolute; right: 1rem" @click="state.showCombineKey = true">{{ _L('EDIT') }}</a>
+        </template>
+      </div>
+      <div v-if="$slots['ai-assist'] && !state.readonly"
+        style="flex: 0 0 48px; width: 48px; display: flex; align-items: flex-start; padding-left: 4px; box-sizing: border-box;">
+        <slot name="ai-assist" :node="node" :assist-target="'key'" />
+      </div>
+    </div>
 
     <!-- show trans -->
     <el-drawer v-model="state.showTrans" :title="_L('frontend.locale.trans') + ` ${keyNode.rawValue || ''}`" direction="rtl"
@@ -34,9 +41,14 @@
               <el-table-column :label="_L('system.localetran.lang')" prop="label" min-width="120" />
               <el-table-column :label="_L('frontend.locale.trans')" min-width="300">
                 <template #default="scope">
-                  <el-input v-if="!state.readonly" v-model="scope.row.tran"></el-input>
+                  <div v-if="!state.readonly" style="display: flex; align-items: flex-start; width: 100%;">
+                    <el-input v-model="scope.row.tran" style="flex: 1 1 auto; min-width: 0;"></el-input>
+                    <div v-if="$slots['ai-assist']"
+                      style="flex: 0 0 48px; width: 48px; display: flex; align-items: flex-start; padding-left: 4px; box-sizing: border-box;">
+                      <slot name="ai-assist" :node="node" :assist-target="'tran'" :row="scope.row" :index="scope.$index" />
+                    </div>
+                  </div>
                   <span v-else>{{ scope.row.tran }}</span>
-                  <slot v-if="!state.readonly" name="ai-assist" :node="node" :assist-target="'tran'" :row="scope.row" :index="scope.$index" />
                 </template>
               </el-table-column>
               <el-table-column :label="_L('MOVETOP')" min-width="120">

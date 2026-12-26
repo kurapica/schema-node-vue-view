@@ -16,8 +16,8 @@
     <el-option
         v-for="item in options"
         :key="item.value"
-        :label="_L(item.localename ?? item.label ?? item.value)"
-        :value="item.value">
+        :label="_L(item.label ?? item.value)"
+        :value="`${item.value}`">
         <slot name="default" :node="item">
           <span>{{ item.label ?? item.value }}</span>
         </slot>
