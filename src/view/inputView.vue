@@ -139,7 +139,7 @@ const state = reactive<{
 
 /** Data model */
 const data = computed({
-  get (): any { return isNull(state.data) ? undefined : state.enableOptions ? `${state.data}` : state.data }, 
+  get (): any { return isNull(state.data) ? undefined : state.enableOptions ? (Array.isArray(state.data) ? state.data.map(i => `${i}`) : `${state.data}`) : state.data }, 
   set(value: any) { node.value = value }
 })
 
@@ -166,7 +166,7 @@ function entryToOptions(entries: Entry<any>[]): ICascaderOptionInfo[]
 {
   const options = entries.map(entry => {
     return {
-      value: entry.value,
+      value: `${entry.value}`,
       localename: getPropertyValue<LocaleString>(entry, Display),
       label: _L.value(getPropertyValue<LocaleString>(entry, Display) ?? entry.value),
       disabled: !entry.hasChildren && getPropertyValue<boolean>(entry, Disable),
