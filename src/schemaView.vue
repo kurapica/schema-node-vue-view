@@ -10,7 +10,7 @@
       </template>
     </form-view>
     <template v-else-if="component">
-      <div v-if="debug && schemaNode.type.kind !== NODE_KIND_STRUCT && schemaNode.type.kind !== NODE_KIND_ARRAY || schemaNode.type.kind == NODE_KIND_ARRAY && (schemaNode.type as any).element?.kind == NODE_KIND_ENUM" style="display: flex;width: 100%;">
+      <div v-if="debug && (schemaNode.type.kind !== NODE_KIND_STRUCT && schemaNode.type.kind !== NODE_KIND_ARRAY || schemaNode.type.kind == NODE_KIND_ARRAY && (schemaNode.type as any).element?.kind == NODE_KIND_ENUM)" style="display: flex;width: 100%;">
         <debug-view :key="schemaNode.id" :node="schemaNode"/>
         <component :is="component" :key="schemaNode.id" :node="schemaNode" :debug="debug" :text="text" :readonly="readonly"
           v-bind="{ ...$attrs, ...(inFormType ? { 'in-form': inFormType } : {}) }">
